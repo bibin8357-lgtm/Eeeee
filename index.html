@@ -239,25 +239,26 @@ const surface = `
 uniform float t;
 #define PI 3.14159265
 #define S(a,b,x) smoothstep(a,b,x)
-#define INTRO 3.2
+#define INTRO 8.5
 
-float openRose(){return S(2.+INTRO,12.+INTRO,t);}
+float afterIntro(){return S(INTRO,INTRO+1.2,t);}
+float openRose(){return S(2.+INTRO,12.+INTRO,t)*afterIntro();}
 
-float rise(){return S(9.+INTRO,16.+INTRO,t);}
-float leave(){return S(23.6+INTRO,27.45+INTRO,t);}
-float flight(){return S(10.6+INTRO,19.+INTRO,t)*(1.-leave());}
+float rise(){return S(9.+INTRO,16.+INTRO,t)*afterIntro();}
+float leave(){return S(23.6+INTRO,27.45+INTRO,t)*afterIntro();}
+float flight(){return S(10.6+INTRO,19.+INTRO,t)*(1.-leave())*afterIntro();}
 float turn(){
-  float ts = max(0., t - INTRO);
+  float ts = max(0., (t - INTRO) * afterIntro());
   return -.75+.142*min(ts,12.)+.70*rise()+.08*S(16.,23.,ts)+1.01*leave()+.06*S(21.,24.,ts)+.15*S(26.4,29.,ts);
 }
-float tilt(){return .07+1.08*S(3.+INTRO,14.+INTRO,t)+.35*rise()-.88*leave();}
+float tilt(){return .07+(1.08*S(3.+INTRO,14.+INTRO,t)+.35*rise()-.88*leave())*afterIntro();}
 vec3 stem(float k){
  return vec3(-.21*sin(k*5.7)+k*.14,-4.25*k,.14*sin(k*6.));
 }
 vec3 petal(float i,float u,float v){
  float f=(i+.6)/32.;
  float seed=i*9.4;
- float b=S(2.3+INTRO+4.6*(1.-f),10.7+INTRO+2.45*(1.-f),t);
+ float b=S(2.3+INTRO+4.6*(1.-f),10.7+INTRO+2.45*(1.-f),t)*afterIntro();
  float a=i*2.399963-.44*v+.08*sin(seed)+u*(1.51-.65*f+.13*cos(seed))*(1.05-.18*v);
  float lip=pow(v,5.);
  float w=1.-.39*u*u-.038*exp(-u*u*55.)+.035*sin(u*6.+seed)+.012*sin(15.*u+seed);
@@ -290,9 +291,9 @@ vec3 world(float i,float u,float v){
  return vec3(cos(a)*r,.12*sin(4.*v)+.2*v-.29*v*openRose(),sin(a)*r);
 }
 
-// Displaces each word-tile so phrases fly in fast from all sides of the screen and form the flower
+// Slowly glides each word-tile from all sides of the screen until the flower forms
 vec3 flyIn(vec3 p, float i, float u, float v){
- if(t >= INTRO + 0.4) return p;
+ if(t >= INTRO + 0.1) return p;
  vec2 rows = vec2(10., 36.);
  if(i == 32.) rows = vec2(91., 6.);
  else if(i > 32.) rows = i < 36. ? vec2(12., 21.) : vec2(7., 9.);
@@ -307,19 +308,24 @@ vec3 flyIn(vec3 p, float i, float u, float v){
  float h2 = fract(sin(cellId * 78.2330 + 2.3) * 43758.5453);
  float h3 = fract(sin(cellId * 39.4250 + 3.7) * 43758.5453);
 
- // Staggered fast arrival between t=0 and t=INTRO
- float stagger = h3 * 1.15;
- float prog = S(stagger, INTRO - 0.15 + stagger * 0.25, t);
- float fly = 1.0 - prog;
- float ease = fly * fly * (2.2 - 1.2 * fly);
+ // Long staggered arrival so layers of languages drift in slowly
+ float startAt = h3 * 4.2;
+ float endAt = startAt + 3.8;
+ float prog = clamp((t - startAt) / (endAt - startAt), 0.0, 1.0);
+ float rem = 1.0 - prog;
+ float ease = rem * rem * rem;
 
- // Choose screen edge direction (left, right, top, bottom, diagonal)
- float angle = h1 * 6.2831853;
- float dist = 6.2 + 5.5 * h2;
- vec3 dir = vec3(cos(angle) * dist, sin(angle) * dist * 1.35 - 0.5, (h3 - 0.5) * 6.0);
+ // Edge-biased directions around the portrait viewport
+ float side = floor(h1 * 4.0);
+ float span = (h2 - 0.5) * 14.0;
+ vec3 dir = vec3(0.0);
+ if(side < 0.5) dir = vec3(-11.5, span * 1.15, (h3 - 0.5) * 4.0);
+ else if(side < 1.5) dir = vec3(11.5, span * 1.15, (h3 - 0.5) * 4.0);
+ else if(side < 2.5) dir = vec3(span * 0.75, 14.5, (h3 - 0.5) * 4.0);
+ else dir = vec3(span * 0.75, -14.5, (h3 - 0.5) * 4.0);
 
- // Swirl rotation as words rush inward
- float spin = ease * 2.2 * (h1 > 0.5 ? 1.0 : -1.0);
+ // Gentle arc twist as words settle into position
+ float spin = ease * 0.85 * (h1 > 0.5 ? 1.0 : -1.0);
  float cs = cos(spin), sn = sin(spin);
  p.xz = mat2(cs, sn, -sn, cs) * p.xz;
 
@@ -328,14 +334,14 @@ vec3 flyIn(vec3 p, float i, float u, float v){
 
 vec3 project(vec3 p){
  float a=turn(),b=tilt();
- float sweep=S(14.+INTRO,22.3+INTRO,t);
+ float sweep=S(14.+INTRO,22.3+INTRO,t)*afterIntro();
  vec3 target=petal(21.,mix(.25,-.033,sweep),mix(.78,33.5/36.,sweep));
- vec3 center=vec3(0.,.18+.67*S(3.9+INTRO,9.5+INTRO,t)+.32*rise()-1.72*leave(),0.);
- p-=mix(center,target,S(11.2+INTRO,17.8+INTRO,t)*(1.-leave()));
+ vec3 center=vec3(0.,.18+(.67*S(3.9+INTRO,9.5+INTRO,t)+.32*rise()-1.72*leave())*afterIntro(),0.);
+ p-=mix(center,target,S(11.2+INTRO,17.8+INTRO,t)*(1.-leave())*afterIntro());
  p.xz=mat2(cos(a),sin(a),-sin(a),cos(a))*p.xz;
  p.yz=mat2(cos(b),sin(b),-sin(b),cos(b))*p.yz;
  float width=5.09+.63*sin(PI*openRose())+1.05*openRose();
- width*=exp(-1.97*flight()-.48*S(18.+INTRO,23.65+INTRO,t)*(1.-leave()));
+ width*=exp(-1.97*flight()-.48*S(18.+INTRO,23.65+INTRO,t)*(1.-leave())*afterIntro());
  float d=10.-p.z;
  return vec3(p.xy*vec2(1.,.5625)*20./(width*d),-p.z*.09);
 }
@@ -364,7 +370,7 @@ uniform sampler2D words;
 uniform float t;
 uniform int debugMode;
 #define S(a,b,x) smoothstep(a,b,x)
-#define INTRO 3.2
+#define INTRO 8.5
 float hash(float v){return fract(sin(v*2.137)*7386.1);}
 void main(){
  float i=floor(coord.x+.5),u=coord.y,v=coord.z;
@@ -408,9 +414,9 @@ void main(){
    if(i==32.) energy=1.38;
  }
  float close=S(13.5+INTRO,20.+INTRO,t)*(1.-S(23.6+INTRO,27.45+INTRO,t));
- tint=mix(tint,vec3(1.,.85,.68),.37*sparkle+.21*glint+.25*close+.38*assemble);
+ tint=mix(tint,vec3(1.,.85,.68),.37*sparkle+.21*glint+.25*close+.24*assemble);
  float flicker=.78+.21*r+.42*sparkle+.29*glint;
- float lum=energy*flicker*mix(1.10,.53,close)*(1.+.45*assemble);
+ float lum=energy*flicker*mix(1.10,.53,close)*(1.+.25*assemble);
  if(!green){
    lum*=.67+.63*pow(v,5.)+.42*pow(abs(u),6.);
    tint=mix(tint,vec3(1.,.1,.31),.43*(1.-close));
@@ -424,9 +430,9 @@ void main(){
  if(i==21.&&id==0.)lum=mix(lum,1.13,close);
  if(i==21.&&id==118.)lum=mix(lum,1.02,close);
  if(green)lum*=1.25;
- float brightness=(1.-close)*(1.-0.75*assemble);
- vec3 color=tint*(ink*lum + fine*brightness*lum*.80)*smoothstep(0.0,0.45,t);
- outColor=vec4(color, .47*close+.27+.25*assemble);
+ float brightness=(1.-close)*(1.-0.65*assemble);
+ vec3 color=tint*(ink*lum + fine*brightness*lum*.80)*smoothstep(0.0,1.4,t);
+ outColor=vec4(color, .47*close+.27+.20*assemble);
 }
 `;
 function garden(atlas, random) {
@@ -461,10 +467,10 @@ function garden(atlas, random) {
   void main(){
     float i=data.x,u=data.y,v=data.z,r=data.w;
     float phase=fract(r*113.05);
-    float loose=1.-S(0.2,INTRO+0.3,t+.6*(phase-.42));
+    float loose=1.-S(0.6,INTRO+0.8,t+.8*(phase-.42));
     vec3 p=flyIn(world(i,u,v),i,u,v);
     p+=vec3(cos(728.*r+t),sin(338.*r+t),cos(233.*r-t))*.036*pow(phase,6.)*(1.-flight());
-    p+=vec3(sin(r*722.+loose*4.),cos(r*343.-loose*3.),sin(r*122.))*1.8*loose*loose;
+    p+=vec3(sin(r*722.+loose*4.),cos(r*343.-loose*3.),sin(r*122.))*1.1*loose*loose;
     vec3 q=project(p);
     float shimmer=pow(.5+.5*sin(4.*t+382.*r),8.);
     float rim=i<32.?pow(v,10.):pow(abs(u),9.);
@@ -476,7 +482,7 @@ function garden(atlas, random) {
     vec3 base=i<32.?salmon:vec3(.22,1.,.61);
     radiance=mix(base,vec3(1.,.95,.79),.13+.48*shimmer+.33*hot+.16*rim);
     float density=i<32.?(.13+.23*v+.20*rim)*(.12+1.32*S(0.,19.,i)):.23;
-    density*=1.-.45*loose;
+    density*=1.-.55*loose;
     radiance*=level*mix(density*(.5+phase*.73+shimmer),.62+shimmer,hot);
     power=hot;
     gl_PointSize=scale*(2.16+1.46*phase+1.8*shimmer+hot*(4.+22.*shimmer));
@@ -608,7 +614,7 @@ function garden(atlas, random) {
 // ---- film.js ----
 const W = 1080,
   H = 1920,
-  INTRO_TIME = 3.2,
+  INTRO_TIME = 8.5,
   L = 28 + INTRO_TIME,
   canvas = document.querySelector("canvas"),
   c = canvas.getContext("2d", { alpha: false });
@@ -834,7 +840,7 @@ const dots = Array.from({ length: 6400 }, () => [
   random(),
 ]);
 function fairy(t, front) {
-  const on = S(INTRO_TIME - 0.6, INTRO_TIME + 0.81, t) * (1 - S(8 + INTRO_TIME, 11.5 + INTRO_TIME, t));
+  const on = S(INTRO_TIME - 0.3, INTRO_TIME + 1.4, t) * (1 - S(8 + INTRO_TIME, 11.5 + INTRO_TIME, t));
   if (!on) return;
   c.save();
   c.globalCompositeOperation = "lighter";
