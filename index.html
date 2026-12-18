@@ -587,7 +587,7 @@ const clamp = (x) => Math.min(1, Math.max(0, x)),
     return x * x * (3 - 2 * x);
   },
   mix = (a, b, t) => a + (b - a) * t;
-const { PI, sin, cos, abs, pow } = Math;
+const { PI, sin, cos, abs, pow, sqrt } = Math;
 const atlas = layer(8 * 512, 18 * 128);
 
 function lettering() {
@@ -619,12 +619,25 @@ function lettering() {
   });
 }
 
-// Words + crystal glints converging into the closed rosebud, calyx, stem & 3 leaves from the screenshot
+// All rose components (petals, calyx, stem, 3 leaves, crystal glints, sparkle dust & fairy motes)
+// fly in with the words and lock into the original rose silhouette.
 let wordSprites = [];
 let crystalGlints = [];
-function buildWordSprites() {
+let sparkleDust = [];
+let fairyAssembly = [];
+
+function edgeSpawn(idx) {
+  const edge = idx % 4;
+  if (edge === 0) return [-220 - random() * 260, random() * H];
+  if (edge === 1) return [W + 220 + random() * 260, random() * H];
+  if (edge === 2) return [random() * W, -140 - random() * 260];
+  return [random() * W, H + 140 + random() * 260];
+}
+
+function buildAssemblyItems() {
   const goldenAngle = 2.39996323;
-  const total = languages.length * 2; // 286 phrases
+  const total = languages.length * 2; // 286 word tiles covering petals, calyx, stem & 3 leaves
+
   wordSprites = Array.from({ length: total }, (_, idx) => {
     const langIdx = idx % languages.length;
     const isGreen = idx >= 214;
@@ -648,7 +661,7 @@ function buildWordSprites() {
 
     let tx, ty, targetRot;
     if (!isGreen) {
-      // Tight closed rosebud matching the screenshot (~540, 770)
+      // 32 layered petals forming the closed rosebud
       const f = idx / 214;
       const rad = 12 + pow(f, 0.65) * 185;
       const ang = idx * goldenAngle;
@@ -656,32 +669,28 @@ function buildWordSprites() {
       ty = 775 + sin(ang) * rad * 0.96 - f * 24;
       targetRot = cos(ang) * 0.35;
     } else if (idx < 248) {
-      // Stem from calyx (y=965) down to y=1565
+      // Stem
       const k = (idx - 214) / 34;
       tx = 540 - 16 * sin(k * 4.5) + k * 8 + (random() - 0.5) * 12;
       ty = 965 + k * 600;
       targetRot = (random() - 0.5) * 0.18;
     } else {
-      // 3 leaves + sepal tips matching the screenshot silhouette
+      // 3 leaves + calyx/sepal tips
       const leafSlot = idx % 4;
       const lf = ((idx - 248) % 14) / 14;
       if (leafSlot === 0) {
-        // Upper-right leaf
         tx = 550 + lf * 235;
         ty = 1170 - lf * 105 + sin(lf * PI) * 18;
         targetRot = -0.34;
       } else if (leafSlot === 1) {
-        // Mid-left leaf
         tx = 532 - lf * 225;
         ty = 1285 - lf * 95 + sin(lf * PI) * 16;
         targetRot = 0.32;
       } else if (leafSlot === 2) {
-        // Lower-right smaller leaf
         tx = 552 + lf * 115;
         ty = 1445 - lf * 85;
         targetRot = -0.52;
       } else {
-        // Calyx / sepals under the bud
         const side = idx % 2 === 0 ? 1 : -1;
         tx = 540 + side * (28 + lf * 95);
         ty = 965 - lf * 28;
@@ -689,13 +698,7 @@ function buildWordSprites() {
       }
     }
 
-    const edge = idx % 4;
-    let sx0, sy0;
-    if (edge === 0) { sx0 = -240 - random() * 240; sy0 = random() * H; }
-    else if (edge === 1) { sx0 = W + 240 + random() * 240; sy0 = random() * H; }
-    else if (edge === 2) { sx0 = random() * W; sy0 = -140 - random() * 240; }
-    else { sx0 = random() * W; sy0 = H + 140 + random() * 240; }
-
+    const [sx0, sy0] = edgeSpawn(idx);
     const startTime = (idx / total) * 3.2 + random() * 0.5;
     const duration = 3.5 + random() * 0.7;
     const scale = isGreen ? 0.42 + random() * 0.14 : 0.48 + random() * 0.22;
@@ -704,46 +707,114 @@ function buildWordSprites() {
     return { sprite, sx0, sy0, tx, ty, startTime, duration, scale, startRot, targetRot };
   });
 
-  // Crystal facets/shards that glide in with the words to form the sparkling outline
-  crystalGlints = Array.from({ length: 160 }, (_, idx) => {
-    const isBud = idx < 110;
-    const a = random() * PI * 2;
-    const r = isBud ? 15 + sqrt(random()) * 195 : 0;
-    const tx = isBud
-      ? 540 + cos(a) * r * 0.88
-      : 540 + (random() - 0.5) * 28;
-    const ty = isBud
-      ? 770 + sin(a) * r * 0.98
-      : 970 + random() * 580;
-
-    const edge = idx % 4;
-    let sx0, sy0;
-    if (edge === 0) { sx0 = -120 - random() * 260; sy0 = random() * H; }
-    else if (edge === 1) { sx0 = W + 120 + random() * 260; sy0 = random() * H; }
-    else if (edge === 2) { sx0 = random() * W; sy0 = -120 - random() * 260; }
-    else { sx0 = random() * W; sy0 = H + 120 + random() * 260; }
-
+  // Crystal glints along bud, calyx, stem & leaves
+  crystalGlints = Array.from({ length: 220 }, (_, idx) => {
+    const part = idx % 6;
+    let tx, ty, color;
+    if (part < 3) {
+      const a = random() * PI * 2;
+      const r = 12 + sqrt(random()) * 195;
+      tx = 540 + cos(a) * r * 0.88;
+      ty = 770 + sin(a) * r * 0.98;
+      color = idx % 3 === 0 ? "#ffd8a8" : "#ff6ea8";
+    } else if (part === 3) {
+      const k = random();
+      tx = 540 - 16 * sin(k * 4.5) + (random() - 0.5) * 20;
+      ty = 965 + k * 600;
+      color = "#6effcf";
+    } else if (part === 4) {
+      const lf = random();
+      const side = idx % 2 === 0 ? 1 : -1;
+      tx = 540 + side * (35 + lf * 210);
+      ty = (side > 0 ? 1170 : 1285) - lf * 100;
+      color = "#8effd2";
+    } else {
+      const side = idx % 2 === 0 ? 1 : -1;
+      tx = 540 + side * (22 + random() * 95);
+      ty = 965 - random() * 32;
+      color = "#b8ffe6";
+    }
+    const [sx0, sy0] = edgeSpawn(idx + 17);
     return {
       tx, ty, sx0, sy0,
       startTime: random() * 3.4,
       duration: 3.4 + random() * 0.8,
-      size: 4 + random() * 9,
+      size: 3.5 + random() * 8.5,
       rot: random() * PI,
-      color: isBud ? (idx % 3 === 0 ? "#ffd8a8" : "#ff6ea8") : "#6effcf",
+      color,
+    };
+  });
+
+  // Fine sparkle dust halo around the flower
+  sparkleDust = Array.from({ length: 520 }, (_, idx) => {
+    const isStem = idx > 390;
+    const a = random() * PI * 2;
+    const r = isStem ? random() * 24 : 30 + sqrt(random()) * 255;
+    const tx = isStem
+      ? 540 + (random() - 0.5) * 34
+      : 540 + cos(a) * r * 0.95;
+    const ty = isStem
+      ? 970 + random() * 610
+      : 785 + sin(a) * r * 1.12;
+    const [sx0, sy0] = edgeSpawn(idx + 53);
+    return {
+      tx, ty, sx0, sy0,
+      startTime: random() * 3.5,
+      duration: 3.3 + random() * 0.9,
+      size: 1.5 + random() * 3.2,
+      color: isStem ? "#5effc4" : (idx % 4 === 0 ? "#ffe3b8" : "#ff6699"),
+    };
+  });
+
+  // Fairy-light spiral motes that fly in with the wave and merge into the spiral
+  fairyAssembly = Array.from({ length: 240 }, (_, idx) => {
+    const v = idx / 240;
+    const a = v * 12 + 1.2;
+    const r = 265 * (0.62 + 0.45 * sin(v * 3.13)) + (random() - 0.5) * 45;
+    const tx = 540 + r * cos(a);
+    const ty = 1770 - 1390 * v + (100 + 85 * v) * sin(a);
+    const [sx0, sy0] = edgeSpawn(idx + 97);
+    return {
+      tx, ty, sx0, sy0,
+      startTime: random() * 3.3,
+      duration: 3.6 + random() * 0.8,
+      size: 2 + random() * 3,
+      color: idx % 2 === 0 ? "#ffcd7f" : "#ff85ad",
     };
   });
 }
-const sqrt = Math.sqrt;
 
 function drawAssemblingWords(t) {
   if (t > INTRO_TIME + 0.9) return;
-  // Hold the formed rose briefly around INTRO_TIME before crossfading into the animated 3D flower
   const fadeOut = 1 - S(INTRO_TIME - 0.6, INTRO_TIME + 0.75, t);
   if (fadeOut <= 0.001) return;
 
   c.save();
   c.globalCompositeOperation = "lighter";
 
+  // Sparkle dust
+  for (let i = 0; i < sparkleDust.length; i++) {
+    const d = sparkleDust[i];
+    const p = clamp((t - d.startTime) / d.duration);
+    if (p <= 0) continue;
+    const ease = 1 - pow(1 - p, 3);
+    c.globalAlpha = clamp(p * 3) * fadeOut * 0.75;
+    c.fillStyle = d.color;
+    c.fillRect(mix(d.sx0, d.tx, ease), mix(d.sy0, d.ty, ease), d.size, d.size);
+  }
+
+  // Fairy-light motes
+  for (let i = 0; i < fairyAssembly.length; i++) {
+    const m = fairyAssembly[i];
+    const p = clamp((t - m.startTime) / m.duration);
+    if (p <= 0) continue;
+    const ease = 1 - pow(1 - p, 3);
+    c.globalAlpha = clamp(p * 3) * fadeOut * 0.85;
+    c.fillStyle = m.color;
+    c.fillRect(mix(m.sx0, m.tx, ease), mix(m.sy0, m.ty, ease), m.size, m.size);
+  }
+
+  // Words (petals, calyx, stem, leaves)
   for (let i = 0; i < wordSprites.length; i++) {
     const w = wordSprites[i];
     const p = clamp((t - w.startTime) / w.duration);
@@ -764,6 +835,7 @@ function drawAssemblingWords(t) {
     c.restore();
   }
 
+  // Crystal glints
   for (let i = 0; i < crystalGlints.length; i++) {
     const g = crystalGlints[i];
     const p = clamp((t - g.startTime) / g.duration);
@@ -774,7 +846,7 @@ function drawAssemblingWords(t) {
     c.save();
     c.translate(x, y);
     c.rotate(g.rot + t * 0.8);
-    c.globalAlpha = clamp(p * 2.5) * fadeOut * 0.85;
+    c.globalAlpha = clamp(p * 2.5) * fadeOut * 0.88;
     c.fillStyle = g.color;
     const s = g.size;
     c.beginPath();
@@ -814,7 +886,7 @@ async function init() {
     ),
   );
   lettering();
-  buildWordSprites();
+  buildAssemblyItems();
   let flower = (window.flower = garden(atlas.canvas, random));
   const paint = (t) => {
     air(t);
