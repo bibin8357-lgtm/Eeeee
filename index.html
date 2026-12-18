@@ -2,8 +2,8 @@
 <html lang="en">
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>143 • A lily for you</title>
-<!-- A lily made of "I love you" in 143 languages, with Archanamadhu in each script. Open this file in Chrome on a computer. -->
+<title>143 • A rose for you</title>
+<!-- A rose made of "I love you" in 143 languages. By Sadman, asksadman.com. Open this file in Chrome on a computer. -->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=block" rel="stylesheet" />
 <style>
@@ -44,153 +44,153 @@
 </style>
 <button id="audioBtn" type="button" aria-label="Toggle music" title="Click for music">♪</button>
 <audio id="bgm" src="./musicarch.mp3.mp3" loop preload="auto"></audio>
-<canvas width="1080" height="1920" aria-label="A lily made of 143 ways to say I love you."></canvas>
+<canvas width="1080" height="1920" aria-label="A rose made of 143 ways to say I love you."></canvas>
 <script>
-// ---- languages.js (phrase, localized "Archanamadhu") ----
+// ---- languages.js (phrase, localized "arch") ----
 const languages = [
-  ["Bengali", "আমি তোমাকে ভালোবাসি", "অর্চনামধু"],
-  ["Mi’kmaq", "Kesalul", "Archanamadhu"],
-  ["Swati", "Ngiyakutsandza", "Archanamadhu"],
-  ["Hausa", "Ina son ki", "Archanamadhu"],
-  ["Portuguese (Brazil)", "Eu te amo", "Archanamadhu"],
-  ["Somali", "Waan ku jeclahay", "Archanamadhu"],
-  ["Buryat", "Би шамдаа дуратайб", "Арчанамадху"],
-  ["Marathi", "माझं तुझ्यावर प्रेम आहे", "अर्चनामधु"],
-  ["Thai", "ผมรักคุณ", "อาร์ชานามาดฮู"],
-  ["Hebrew", "אני אוהב אותך", "ארצ׳נמדו"],
-  ["Inuktitut", "ᓇᒡᓕᒋᕙᒋᑦ", "Archanamadhu"],
-  ["Mohawk", "Konnorónhkhwa", "Archanamadhu"],
-  ["Kyrgyz", "Мен сени сүйөм", "Арчанамадху"],
-  ["Swedish", "Jag älskar dig", "Archanamadhu"],
-  ["Esperanto", "Mi amas vin", "Archanamadhu"],
-  ["Kannada", "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ", "ಅರ್ಚನಾಮಧು"],
-  ["Hiligaynon", "Palangga ta ka", "Archanamadhu"],
-  ["Yoruba", "Mo nífẹ̀ẹ́ rẹ", "Archanamadhu"],
-  ["Telugu", "నేను నిన్ను ప్రేమిస్తున్నాను", "అర్చనామధు"],
-  ["Chuvash", "Эпӗ сана юрататӑп", "Арчанамадху"],
-  ["Tok Pisin", "Mi lavim yu", "Archanamadhu"],
-  ["Lingala", "Nalingi yo", "Archanamadhu"],
-  ["Japanese", "愛してる", "アルチャナマドゥ"],
-  ["Lao", "ຂ້ອຍຮັກເຈົ້າ", "ອາຊານາມາດູ"],
-  ["West Frisian", "Ik hâld fan dy", "Archanamadhu"],
-  ["Finnish", "Rakastan sinua", "Archanamadhu"],
-  ["Czech", "Miluji tě", "Archanamadhu"],
-  ["Tsonga", "Ndza ku rhandza", "Archanamadhu"],
-  ["Azerbaijani", "Səni sevirəm", "Archanamadhu"],
-  ["Nahuatl", "Nimitztlazohtla", "Archanamadhu"],
-  ["German", "Ich liebe dich", "Archanamadhu"],
-  ["Slovenian", "Ljubim te", "Archanamadhu"],
-  ["Malagasy", "Tiako ianao", "Archanamadhu"],
-  ["Burmese", "ချစ်ပါတယ်", "အာချနာမာဒူ"],
-  ["Punjabi", "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ", "ਅਰਚਨਾਮਧੂ"],
-  ["Indonesian", "Aku cinta kamu", "Archanamadhu"],
-  ["Haitian Creole", "Mwen renmen ou", "Archanamadhu"],
-  ["Cornish", "My a’th kar", "Archanamadhu"],
-  ["Luganda", "Nkwagala", "Archanamadhu"],
-  ["Latvian", "Es mīlu tevi", "Archanamadhu"],
-  ["Slovak", "Ľúbim ťa", "Archanamadhu"],
-  ["Odia", "ମୁଁ ତୁମକୁ ଭଲପାଏ", "ଅର୍ଚ୍ଚନାମଧୁ"],
-  ["Māori", "Kei te aroha au ki a koe", "Archanamadhu"],
-  ["Georgian", "მიყვარხარ", "არჩანამადჰუ"],
-  ["Ilocano", "Ayayatenka", "Archanamadhu"],
-  ["Polish", "Kocham cię", "Archanamadhu"],
-  ["Manx", "Ta graih aym ort", "Archanamadhu"],
-  ["Spanish", "Te amo", "Archanamadhu"],
-  ["Romanian", "Te iubesc", "Archanamadhu"],
-  ["Dutch", "Ik hou van jou", "Archanamadhu"],
-  ["Lithuanian", "Aš tave myliu", "Archanamadhu"],
-  ["Tajik", "Ман туро дӯст медорам", "Арчанамадҳу"],
-  ["Sinhala", "මම ඔයාට ආදරෙයි", "අර්චනාමධු"],
-  ["Tongan", "ʻOku ou ʻofa ʻia koe", "Archanamadhu"],
-  ["Maltese", "Inħobbok", "Archanamadhu"],
-  ["Hindi", "मुझे तुमसे प्यार है", "अर्चनामधु"],
-  ["Kapampangan", "Kaluguran daka", "Archanamadhu"],
-  ["Pangasinan", "Inaro taka", "Archanamadhu"],
-  ["Estonian", "Ma armastan sind", "Archanamadhu"],
-  ["Papiamentu", "Mi stima bo", "Archanamadhu"],
-  ["Guaraní", "Rohayhu", "Archanamadhu"],
-  ["Assamese", "মই তোমাক ভাল পাওঁ", "অৰ্চনামধু"],
-  ["Wolof", "Dama la bëgg", "Archanamadhu"],
-  ["Alutiiq", "Qunukamken", "Archanamadhu"],
-  ["Macedonian", "Те сакам", "Арчанамадху"],
-  ["Sundanese", "Abdi bogoh ka anjeun", "Archanamadhu"],
-  ["Korean", "사랑해", "아르차나마두"],
-  ["Igbo", "A hụrụ m gị n’anya", "Archanamadhu"],
-  ["Kazakh", "Мен сені сүйемін", "Арчанамадху"],
-  ["Pashto", "زه له تا سره مینه لرم", "ارچنامدهو"],
-  ["Central Bikol", "Namumutan taka", "Archanamadhu"],
-  ["Tswana", "Ke a go rata", "Archanamadhu"],
-  ["Amharic", "አፈቅርሻለሁ", "አርቻናማዱ"],
-  ["Mongolian", "Би чамд хайртай", "Арчанамадху"],
-  ["Malayalam", "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു", "അർച്ചനാമധു"],
-  ["Croatian", "Volim te", "Archanamadhu"],
-  ["Armenian", "Ես քեզ սիրում եմ", "Արչանամադհու"],
-  ["Swahili", "Nakupenda", "Archanamadhu"],
-  ["Tamil", "நான் உன்னைக் காதலிக்கிறேன்", "அர்ச்சனாமது"],
-  ["Occitan", "T’aimi", "Archanamadhu"],
-  ["Irish", "Tá grá agam duit", "Archanamadhu"],
-  ["Malay", "Saya sayang kamu", "Archanamadhu"],
-  ["Turkish", "Seni seviyorum", "Archanamadhu"],
-  ["Kurdish (Kurmanji)", "Ez ji te hez dikim", "Archanamadhu"],
-  ["Norwegian", "Jeg elsker deg", "Archanamadhu"],
-  ["Danish", "Jeg elsker dig", "Archanamadhu"],
-  ["Vietnamese", "Anh yêu em", "Archanamadhu"],
-  ["Kinyarwanda", "Ndagukunda", "Archanamadhu"],
-  ["Mandarin", "我爱你", "阿查纳马杜"],
-  ["Quechua", "Noqa munakuyki", "Archanamadhu"],
-  ["Icelandic", "Ég elska þig", "Archanamadhu"],
-  ["Hawaiian", "Aloha wau iā ʻoe", "Archanamadhu"],
-  ["Shona", "Ndinokuda", "Archanamadhu"],
-  ["Arabic", "أحبك", "أرتشانامادهو"],
-  ["Luxembourgish", "Ech hunn dech gär", "Archanamadhu"],
-  ["Venda", "Ndi a ni funa", "Archanamadhu"],
-  ["Asturian", "Quiérote", "Archanamadhu"],
-  ["Galician", "Quérote", "Archanamadhu"],
-  ["Romani", "Kamav tut", "Archanamadhu"],
-  ["Urdu", "مجھے تم سے پیار ہے", "ارچنامدھو"],
-  ["Ojibwe", "Gizaagi'in", "Archanamadhu"],
-  ["Welsh", "Dw i’n dy garu di", "Archanamadhu"],
-  ["Greenlandic", "Asavakkit", "Archanamadhu"],
-  ["Northern Sámi", "Mun ráhkistan du", "Archanamadhu"],
-  ["Cherokee", "ᎬᎨᏳᎢ", "Archanamadhu"],
-  ["Latin", "Ego te amo", "Archanamadhu"],
-  ["Hungarian", "Szeretlek", "Archanamadhu"],
-  ["Akan (Twi)", "Medɔ wo", "Archanamadhu"],
-  ["Sakha", "Мин эйигин таптыыбын", "Арчанамадху"],
-  ["Bemba", "Nalikutemwa", "Archanamadhu"],
-  ["Italian", "Ti amo", "Archanamadhu"],
-  ["Bulgarian", "Обичам те", "Арчанамадху"],
-  ["Nepali", "म तिमीलाई माया गर्छु", "अर्चनामधु"],
-  ["Albanian", "Të dua", "Archanamadhu"],
-  ["Catalan", "T’estimo", "Archanamadhu"],
-  ["Ukrainian", "Я тебе кохаю", "Арчанамадху"],
-  ["Khmer", "បងស្រឡាញ់អូន", "អាឆាណាម៉ាឌូ"],
-  ["Sranan Tongo", "Mi lobi yu", "Archanamadhu"],
-  ["French", "Je t’aime", "Archanamadhu"],
-  ["Yiddish", "איך האָב דיך ליב", "אַרטשאַנאַמאַדהו"],
-  ["Tagalog", "Mahal kita", "Archanamadhu"],
-  ["Persian", "دوستت دارم", "آرچانامادهو"],
-  ["Bashkir", "Мин һине яратам", "Арчанамадху"],
-  ["Faroese", "Eg elski teg", "Archanamadhu"],
-  ["Fijian", "Au domoni iko", "Archanamadhu"],
-  ["Scottish Gaelic", "Tha gaol agam ort", "Archanamadhu"],
-  ["Turkmen", "Men seni söýýärin", "Archanamadhu"],
-  ["Belarusian", "Я цябе кахаю", "Арчанамадху"],
-  ["Afrikaans", "Ek het jou lief", "Archanamadhu"],
-  ["Chichewa", "Ndimakukonda", "Archanamadhu"],
-  ["Uzbek", "Men seni sevaman", "Archanamadhu"],
-  ["Xhosa", "Ndiyakuthanda", "Archanamadhu"],
-  ["English", "I love you", "Archanamadhu"],
-  ["Greek", "Σε αγαπώ", "Αρτσαναμάντου"],
-  ["Yup’ik", "Kenkamken", "Archanamadhu"],
-  ["Cebuano", "Gihigugma tika", "Archanamadhu"],
-  ["Zulu", "Ngiyakuthanda", "Archanamadhu"],
-  ["Breton", "Me az kar", "Archanamadhu"],
-  ["Russian", "Я тебя люблю", "Арчанамадху"],
-  ["Serbian", "Ја те волим", "Арчанамадху"],
-  ["Tatar", "Мин сине яратам", "Арчанамадху"],
-  ["Gujarati", "હું તને પ્રેમ કરું છું", "અર્ચનામધુ"],
-  ["Basque", "Maite zaitut", "Archanamadhu"],
+  ["Bengali", "আমি তোমাকে ভালোবাসি", "খিলান"],
+  ["Mi’kmaq", "Kesalul", "arch"],
+  ["Swati", "Ngiyakutsandza", "likhosi"],
+  ["Hausa", "Ina son ki", "baka"],
+  ["Portuguese (Brazil)", "Eu te amo", "arco"],
+  ["Somali", "Waan ku jeclahay", "qaanso"],
+  ["Buryat", "Би шамдаа дуратайб", "нуман"],
+  ["Marathi", "माझं तुझ्यावर प्रेम आहे", "कमान"],
+  ["Thai", "ผมรักคุณ", "ซุ้มโค้ง"],
+  ["Hebrew", "אני אוהב אותך", "קשת"],
+  ["Inuktitut", "ᓇᒡᓕᒋᕙᒋᑦ", "arch"],
+  ["Mohawk", "Konnorónhkhwa", "arch"],
+  ["Kyrgyz", "Мен сени сүйөм", "арка"],
+  ["Swedish", "Jag älskar dig", "valv"],
+  ["Esperanto", "Mi amas vin", "arko"],
+  ["Kannada", "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ", "ಕಮಾನು"],
+  ["Hiligaynon", "Palangga ta ka", "arko"],
+  ["Yoruba", "Mo nífẹ̀ẹ́ rẹ", "ààbò-ìyípo"],
+  ["Telugu", "నేను నిన్ను ప్రేమిస్తున్నాను", "తోరణం"],
+  ["Chuvash", "Эпӗ сана юрататӑп", "арка"],
+  ["Tok Pisin", "Mi lavim yu", "ak"],
+  ["Lingala", "Nalingi yo", "vûti"],
+  ["Japanese", "愛してる", "アーチ"],
+  ["Lao", "ຂ້ອຍຮັກເຈົ້າ", "ໂຄ້ງ"],
+  ["West Frisian", "Ik hâld fan dy", "bôge"],
+  ["Finnish", "Rakastan sinua", "holvikaari"],
+  ["Czech", "Miluji tě", "oblouk"],
+  ["Tsonga", "Ndza ku rhandza", "nkamo"],
+  ["Azerbaijani", "Səni sevirəm", "tağ"],
+  ["Nahuatl", "Nimitztlazohtla", "tlacotl"],
+  ["German", "Ich liebe dich", "Bogen"],
+  ["Slovenian", "Ljubim te", "lok"],
+  ["Malagasy", "Tiako ianao", "andohalana"],
+  ["Burmese", "ချစ်ပါတယ်", "မုခ်ဦး"],
+  ["Punjabi", "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ", "ਮਹਿਰਾਬ"],
+  ["Indonesian", "Aku cinta kamu", "lengkungan"],
+  ["Haitian Creole", "Mwen renmen ou", "ach"],
+  ["Cornish", "My a’th kar", "gwarek"],
+  ["Luganda", "Nkwagala", "ekisengejja"],
+  ["Latvian", "Es mīlu tevi", "arka"],
+  ["Slovak", "Ľúbim ťa", "oblúk"],
+  ["Odia", "ମୁଁ ତୁମକୁ ଭଲପାଏ", "ତୋରଣ"],
+  ["Māori", "Kei te aroha au ki a koe", "pōwhiri"],
+  ["Georgian", "მიყვარხარ", "თაღი"],
+  ["Ilocano", "Ayayatenka", "arko"],
+  ["Polish", "Kocham cię", "łuk"],
+  ["Manx", "Ta graih aym ort", "tuaa"],
+  ["Spanish", "Te amo", "arco"],
+  ["Romanian", "Te iubesc", "arc"],
+  ["Dutch", "Ik hou van jou", "boog"],
+  ["Lithuanian", "Aš tave myliu", "arka"],
+  ["Tajik", "Ман туро дӯст медорам", "равоқ"],
+  ["Sinhala", "මම ඔයාට ආදරෙයි", "ආරුක්කුව"],
+  ["Tongan", "ʻOku ou ʻofa ʻia koe", "fuka"],
+  ["Maltese", "Inħobbok", "arkata"],
+  ["Hindi", "मुझे तुमसे प्यार है", "मेहराब"],
+  ["Kapampangan", "Kaluguran daka", "arku"],
+  ["Pangasinan", "Inaro taka", "arko"],
+  ["Estonian", "Ma armastan sind", "kaar"],
+  ["Papiamentu", "Mi stima bo", "arko"],
+  ["Guaraní", "Rohayhu", "yvytu"],
+  ["Assamese", "মই তোমাক ভাল পাওঁ", "খিলান"],
+  ["Wolof", "Dama la bëgg", "wëñ"],
+  ["Alutiiq", "Qunukamken", "arch"],
+  ["Macedonian", "Те сакам", "лак"],
+  ["Sundanese", "Abdi bogoh ka anjeun", "wengku"],
+  ["Korean", "사랑해", "아치"],
+  ["Igbo", "A hụrụ m gị n’anya", "mgbochi"],
+  ["Kazakh", "Мен сені сүйемін", "арка"],
+  ["Pashto", "زه له تا سره مینه لرم", "طاق"],
+  ["Central Bikol", "Namumutan taka", "arko"],
+  ["Tswana", "Ke a go rata", "mothalo"],
+  ["Amharic", "አፈቅርሻለሁ", "ቅስት"],
+  ["Mongolian", "Би чамд хайртай", "нум"],
+  ["Malayalam", "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു", "കമാനം"],
+  ["Croatian", "Volim te", "luk"],
+  ["Armenian", "Ես քեզ սիրում եմ", "կամար"],
+  ["Swahili", "Nakupenda", "tao"],
+  ["Tamil", "நான் உன்னைக் காதலிக்கிறேன்", "வளைவு"],
+  ["Occitan", "T’aimi", "arc"],
+  ["Irish", "Tá grá agam duit", "áirse"],
+  ["Malay", "Saya sayang kamu", "gerbang"],
+  ["Turkish", "Seni seviyorum", "kemer"],
+  ["Kurdish (Kurmanji)", "Ez ji te hez dikim", "kemer"],
+  ["Norwegian", "Jeg elsker deg", "bue"],
+  ["Danish", "Jeg elsker dig", "bue"],
+  ["Vietnamese", "Anh yêu em", "vòm"],
+  ["Kinyarwanda", "Ndagukunda", "urugi"],
+  ["Mandarin", "我爱你", "拱门"],
+  ["Quechua", "Noqa munakuyki", "k’uychi"],
+  ["Icelandic", "Ég elska þig", "bogi"],
+  ["Hawaiian", "Aloha wau iā ʻoe", "piʻo"],
+  ["Shona", "Ndinokuda", "chitsiko"],
+  ["Arabic", "أحبك", "قوس"],
+  ["Luxembourgish", "Ech hunn dech gär", "Bou"],
+  ["Venda", "Ndi a ni funa", "tshikhala"],
+  ["Asturian", "Quiérote", "arcu"],
+  ["Galician", "Quérote", "arco"],
+  ["Romani", "Kamav tut", "arko"],
+  ["Urdu", "مجھے تم سے پیار ہے", "محراب"],
+  ["Ojibwe", "Gizaagi'in", "arch"],
+  ["Welsh", "Dw i’n dy garu di", "bwa"],
+  ["Greenlandic", "Asavakkit", "qarmak"],
+  ["Northern Sámi", "Mun ráhkistan du", "báddi"],
+  ["Cherokee", "ᎬᎨᏳᎢ", "arch"],
+  ["Latin", "Ego te amo", "arcus"],
+  ["Hungarian", "Szeretlek", "ív"],
+  ["Akan (Twi)", "Medɔ wo", "bɔɔ"],
+  ["Sakha", "Мин эйигин таптыыбын", "арка"],
+  ["Bemba", "Nalikutemwa", "cipinda"],
+  ["Italian", "Ti amo", "arco"],
+  ["Bulgarian", "Обичам те", "арка"],
+  ["Nepali", "म तिमीलाई माया गर्छु", "आर्च"],
+  ["Albanian", "Të dua", "hark"],
+  ["Catalan", "T’estimo", "arc"],
+  ["Ukrainian", "Я тебе кохаю", "арка"],
+  ["Khmer", "បងស្រឡាញ់អូន", "កោង"],
+  ["Sranan Tongo", "Mi lobi yu", "boog"],
+  ["French", "Je t’aime", "arche"],
+  ["Yiddish", "איך האָב דיך ליב", "בויגן"],
+  ["Tagalog", "Mahal kita", "arko"],
+  ["Persian", "دوستت دارم", "طاق"],
+  ["Bashkir", "Мин һине яратам", "арка"],
+  ["Faroese", "Eg elski teg", "bogi"],
+  ["Fijian", "Au domoni iko", "bati"],
+  ["Scottish Gaelic", "Tha gaol agam ort", "bogha"],
+  ["Turkmen", "Men seni söýýärin", "arka"],
+  ["Belarusian", "Я цябе кахаю", "арка"],
+  ["Afrikaans", "Ek het jou lief", "boog"],
+  ["Chichewa", "Ndimakukonda", "chipinda"],
+  ["Uzbek", "Men seni sevaman", "arka"],
+  ["Xhosa", "Ndiyakuthanda", "isango"],
+  ["English", "I love you", "arch"],
+  ["Greek", "Σε αγαπώ", "καμάρα"],
+  ["Yup’ik", "Kenkamken", "arch"],
+  ["Cebuano", "Gihigugma tika", "arko"],
+  ["Zulu", "Ngiyakuthanda", "umqulu"],
+  ["Breton", "Me az kar", "gwareg"],
+  ["Russian", "Я тебя люблю", "арка"],
+  ["Serbian", "Ја те волим", "лук"],
+  ["Tatar", "Мин сине яратам", "арка"],
+  ["Gujarati", "હું તને પ્રેમ કરું છું", "કમાન"],
+  ["Basque", "Maite zaitut", "arku"],
 ];
 </script>
 <script>
@@ -234,83 +234,108 @@ const music = (() => {
 })();
 </script>
 <script>
-// ---- garden.js (Lily surface) ----
+// ---- garden.js ----
 const surface = `
 uniform float t;
 #define PI 3.14159265
 #define S(a,b,x) smoothstep(a,b,x)
+#define INTRO 3.2
 
-float openLily(){return S(1.8,11.5,t);}
-float rise(){return S(9.,16.,t);}
-float leave(){return S(23.6,27.45,t);}
-float flight(){return S(10.6,19.,t)*(1.-leave());}
-float turn(){return -.65+.13*min(t,12.)+.65*rise()+.08*S(16.,23.,t)+.95*leave()+.06*S(21.,24.,t)+.15*S(26.4,29.,t);}
-float tilt(){return .18+.72*S(3.,14.,t)+.22*rise()-.72*leave();}
+float openRose(){return S(2.+INTRO,12.+INTRO,t);}
 
+float rise(){return S(9.+INTRO,16.+INTRO,t);}
+float leave(){return S(23.6+INTRO,27.45+INTRO,t);}
+float flight(){return S(10.6+INTRO,19.+INTRO,t)*(1.-leave());}
+float turn(){
+  float ts = max(0., t - INTRO);
+  return -.75+.142*min(ts,12.)+.70*rise()+.08*S(16.,23.,ts)+1.01*leave()+.06*S(21.,24.,ts)+.15*S(26.4,29.,ts);
+}
+float tilt(){return .07+1.08*S(3.+INTRO,14.+INTRO,t)+.35*rise()-.88*leave();}
 vec3 stem(float k){
- float sway=.06*sin(t*1.1+k*2.5);
- return vec3(-.16*sin(k*5.2)+k*.10+sway,-4.4*k,.10*sin(k*5.4));
+ return vec3(-.21*sin(k*5.7)+k*.14,-4.25*k,.14*sin(k*6.));
 }
-
-// 6 lily tepals (outer whorl: 0,2,4; inner whorl: 1,3,5)
-vec3 tepal(float j,float u,float v){
- float whorl=mod(j,2.);
- float baseAngle=j*(PI/3.)+whorl*.06;
- float bloom=openLily();
- float cup=mix(.22,1.18,bloom)+whorl*.14*bloom;
- float curl=pow(v,2.3)*mix(.15,1.05,bloom);
- float reach=v*(1.35+whorl*.16)*bloom;
- float radius=.05+reach*cos(cup)-curl*.45;
- float width=sin(pow(v,.68)*PI)*(.42-.08*whorl)*(1.-.22*v*v);
- float keel=.12*sin(v*PI)*(1.-u*u);
- float a=baseAngle+u*width/(max(.15,radius))*.55;
- float y=.15+reach*sin(cup)-curl*.72+keel;
- return vec3(radius*cos(a),y,radius*sin(a));
+vec3 petal(float i,float u,float v){
+ float f=(i+.6)/32.;
+ float seed=i*9.4;
+ float b=S(2.3+INTRO+4.6*(1.-f),10.7+INTRO+2.45*(1.-f),t);
+ float a=i*2.399963-.44*v+.08*sin(seed)+u*(1.51-.65*f+.13*cos(seed))*(1.05-.18*v);
+ float lip=pow(v,5.);
+ float w=1.-.39*u*u-.038*exp(-u*u*55.)+.035*sin(u*6.+seed)+.012*sin(15.*u+seed);
+ float h=v*w;
+ float r=.025+(.03+.26*f)*v+(.09+.40*f)*sin(h*2.6);
+ float outR=.013+(.10+1.69*f)*sin(h*1.54)+(.068+.7*f)*lip*w*w+.22*f*h;
+ r=mix(r,outR,b)+.11*u*v*(.22+f)+.035*f*lip*sin(11.*u+seed);
+ float y=mix((2.03-.23*f)*h,(1.59-.64*f*f)*sin(h*1.65)-(.055+.42*f*f)*lip*w,b);
+ y+=lip*(.047*cos(8.*u+seed)+.024*cos(4.*u+seed)+.054*sin(seed))*(.28+f)+.095*u*v;
+ return vec3(r*cos(a),y,r*sin(a));
 }
-
-// 6 slender stamens + central pistil
-vec3 stamen(float k,float u,float v){
- float a=k*(PI/3.)+.52;
- float spread=mix(.06,.58,openLily());
- float h=v*1.45;
- float r=v*spread+pow(v,3.)*.18;
- float head=S(.86,1.,v)*.08*(1.-u*u);
- return vec3(r*cos(a)+u*.025, .25+h+head, r*sin(a)+u*.025);
-}
-
 vec3 leaf(float j,float u,float v){
- float k=.22+j*.24;
+ float k=.245+j*.255;
  vec3 start=stem(k);
  float side=mod(j,2.)<.5?1.:-1.;
- float a=.38-j*.32+.10*sin(t*.82+j);
+ float a=.44-j*.41+.12*sin(t*.84+j);
  vec3 dir=vec3(cos(a)*side,0.,sin(a)*side);
- float l=1.85-.16*j;
- float w=pow(max(sin(v*PI),.0),.75)*(.34-.04*j);
- vec3 p=start+dir*l*v+vec3(0.,.65*v+.35*sin(2.9*v)+.06*v*sin(t+j),0.);
- p+=vec3(-sin(a)*.55,.55,cos(a)*.55)*u*w+vec3(0.,-.18,.35)*abs(u)*w;
+ float l=(1.58-.17*j);
+ float w=pow(max(sin(v*PI),.0),.92)*(.38-.048*j)*(1.+.023*cos(98.*v));
+ vec3 p=start+dir*l*v+vec3(0.,.57*v+.32*sin(3.44*v)+.07*v*sin(t+j),0.);
+ p+=vec3(-sin(a)*.6,.84,cos(a)*.6)*u*w+vec3(0.,-.2,.42)*abs(u)*w;
  return p;
 }
-
 vec3 world(float i,float u,float v){
- if(i<24.) return tepal(mod(i,6.),u,v);
- if(i<32.) return stamen(mod(i,6.),u,v);
- if(i<33.) return stem(v)+vec3(.042*cos(PI*u),0.,.042*sin(PI*u))*(1.-.9*v);
- if(i<36.) return leaf(i-33.,u,v);
- float a=(i-36.)*1.047197+.25*u*(1.-v);
- float r=.04+.55*v;
- return vec3(cos(a)*r,.08*sin(3.*v)+.12*v-.18*v*openLily(),sin(a)*r);
+ if(i<32.) return petal(i,u,v);
+ if(i<33.)return stem(v)+vec3(.047*cos(PI*u),0.,.047*sin(PI*u))*(1.-.95*v+.78*exp(-22.*v));
+ if(i<36.)return leaf(i-33.,u,v);
+ float a=(i-36.)*1.256637+.33*u*(1.-v);
+ float r=.04+.82*v;
+ return vec3(cos(a)*r,.12*sin(4.*v)+.2*v-.29*v*openRose(),sin(a)*r);
+}
+
+// Displaces each word-tile so phrases fly in fast from all sides of the screen and form the flower
+vec3 flyIn(vec3 p, float i, float u, float v){
+ if(t >= INTRO + 0.4) return p;
+ vec2 rows = vec2(10., 36.);
+ if(i == 32.) rows = vec2(91., 6.);
+ else if(i > 32.) rows = i < 36. ? vec2(12., 21.) : vec2(7., 9.);
+ vec2 st = i >= 32. ? vec2(v, .5 - .5 * u) : vec2(.5 - .5 * u, v);
+ vec2 grid = st * rows;
+ float row = floor(grid.y);
+ grid.x += i == 21. && abs(row - 33.) <= 1. ? .336 : .35 * sin(row * 29. + i * 73.);
+ float col = floor(grid.x);
+ float cellId = row * rows.x + col + i * 433.;
+
+ float h1 = fract(sin(cellId * 12.9898 + 1.1) * 43758.5453);
+ float h2 = fract(sin(cellId * 78.2330 + 2.3) * 43758.5453);
+ float h3 = fract(sin(cellId * 39.4250 + 3.7) * 43758.5453);
+
+ // Staggered fast arrival between t=0 and t=INTRO
+ float stagger = h3 * 1.15;
+ float prog = S(stagger, INTRO - 0.15 + stagger * 0.25, t);
+ float fly = 1.0 - prog;
+ float ease = fly * fly * (2.2 - 1.2 * fly);
+
+ // Choose screen edge direction (left, right, top, bottom, diagonal)
+ float angle = h1 * 6.2831853;
+ float dist = 6.2 + 5.5 * h2;
+ vec3 dir = vec3(cos(angle) * dist, sin(angle) * dist * 1.35 - 0.5, (h3 - 0.5) * 6.0);
+
+ // Swirl rotation as words rush inward
+ float spin = ease * 2.2 * (h1 > 0.5 ? 1.0 : -1.0);
+ float cs = cos(spin), sn = sin(spin);
+ p.xz = mat2(cs, sn, -sn, cs) * p.xz;
+
+ return p + dir * ease;
 }
 
 vec3 project(vec3 p){
  float a=turn(),b=tilt();
- float sweep=S(14.,22.3,t);
- vec3 target=tepal(2.,mix(.15,-.05,sweep),mix(.55,.88,sweep));
- vec3 center=vec3(0.,.22+.55*S(3.9,9.5,t)+.28*rise()-1.72*leave(),0.);
- p-=mix(center,target,S(11.2,17.8,t)*(1.-leave()));
+ float sweep=S(14.+INTRO,22.3+INTRO,t);
+ vec3 target=petal(21.,mix(.25,-.033,sweep),mix(.78,33.5/36.,sweep));
+ vec3 center=vec3(0.,.18+.67*S(3.9+INTRO,9.5+INTRO,t)+.32*rise()-1.72*leave(),0.);
+ p-=mix(center,target,S(11.2+INTRO,17.8+INTRO,t)*(1.-leave()));
  p.xz=mat2(cos(a),sin(a),-sin(a),cos(a))*p.xz;
  p.yz=mat2(cos(b),sin(b),-sin(b),cos(b))*p.yz;
- float width=5.35+.55*sin(PI*openLily())+.95*openLily();
- width*=exp(-1.85*flight()-.46*S(18.,23.65,t)*(1.-leave()));
+ float width=5.09+.63*sin(PI*openRose())+1.05*openRose();
+ width*=exp(-1.97*flight()-.48*S(18.+INTRO,23.65+INTRO,t)*(1.-leave()));
  float d=10.-p.z;
  return vec3(p.xy*vec2(1.,.5625)*20./(width*d),-p.z*.09);
 }
@@ -320,26 +345,30 @@ const vertex =
 precision highp float;
 in vec4 data;
 out vec3 coord;
+out float assemble;
 ` +
   surface +
   `
 void main(){
  coord=data.xyz;
- gl_Position=vec4(project(world(data.x,data.y,data.z)),1.);
+ assemble=1.-S(0.,INTRO,t);
+ vec3 pos=flyIn(world(data.x,data.y,data.z),data.x,data.y,data.z);
+ gl_Position=vec4(project(pos),1.);
 }`;
 const frag = `#version 300 es
 precision highp float;
 in vec3 coord;
+in float assemble;
 out vec4 outColor;
 uniform sampler2D words;
 uniform float t;
 uniform int debugMode;
 #define S(a,b,x) smoothstep(a,b,x)
+#define INTRO 3.2
 float hash(float v){return fract(sin(v*2.137)*7386.1);}
 void main(){
  float i=floor(coord.x+.5),u=coord.y,v=coord.z;
  bool green=i>=32.;
- bool stamenPart=i>=24.&&i<32.;
  vec2 rows=vec2(10.,36.);
  if(i==32.) rows=vec2(91.,6.);
  if(i>32.) rows=i<36.?vec2(12.,21.):vec2(7.,9.);
@@ -352,7 +381,7 @@ void main(){
  float orient=axis.x>0.?1.:-1.;
  vec2 flip=vec2(orient,-sign(parity)*orient);
  float row=floor(grid.y);
- grid.x+=.35*sin(row*29.+i*73.);
+ grid.x+=i==21.&&abs(row-33.)<=1.?.336:.35*sin(row*29.+i*73.);
  float col=floor(grid.x);
  float index=row*rows.x+col+i*433.;
  float id=mod(index*37.,143.);
@@ -364,36 +393,40 @@ void main(){
 
  if(debugMode==2){outColor=vec4((floor((row*rows.x+col+2.)/143.)*41.+i+1.)/255.,(id+1.)/255.,(floor(f.x*8.)+8.*floor(f.y*4.))/255.,1.);return;}
  float light=.5+.5*cos(2.4*i+u+1.7);
- float rim=pow(v,7.);
+ float rim=pow(v,8.);
  float fine=textureGrad(words,(tile+fract(vec2(f.x*2.,f.y*2.+.5)))/atlasSize,du*flip*2./atlasSize,dv*flip*2./atlasSize).a;
  fine*=S(.22,.40,abs(f.y-.5));
  float sparkle=pow(.5+.5*sin(index*123.+t*3.1),13.);
  float glint=pow(.5+.5*cos(t*2.6+6.*u+12.*v+i),9.);
  float r=hash(index);
-
- // Luminous ivory-pink lily palette with golden-amber anthers
- vec3 tint=mix(vec3(1.,.86,.95),vec3(1.,.97,.99),light);
- float throat=exp(-v*4.5);
- tint=mix(tint,vec3(1.,.58,.78),throat*.55);
- tint=mix(tint,vec3(1.,.88,.96),rim*.75);
- if(stamenPart){
-   float anther=S(.82,1.,v);
-   tint=mix(vec3(.78,1.,.62),vec3(1.,.52,.14),anther);
- }
- float energy=.45+.40*r+.38*v+1.25*rim+.45*pow(abs(u),10.);
+ vec3 tint=mix(vec3(.9,.065,.47),vec3(1.,.16,.28),light);
+ tint=mix(tint,mix(vec3(.74,.43,1.),vec3(1.,.72,.47),light),rim*.84);
+ float energy=.37+.42*r+.42*v+1.36*rim+.55*pow(abs(u),10.);
  if(green){
-   tint=mix(vec3(.04,.82,.58),vec3(.68,1.,.70),.15+.4*light);
-   energy=.65+.46*r+.52*pow(abs(u),13.)+.85*exp(-abs(u)*14.);
-   if(i==32.) energy=1.35;
+   tint=mix(vec3(.03,.80,.57),vec3(.67,1.,.69),.15+.4*light);
+   energy=.61+.48*r+.55*pow(abs(u),13.)+.91*exp(-abs(u)*14.);
+   if(i==32.) energy=1.38;
  }
- float close=S(13.5,20.,t)*(1.-S(23.6,27.45,t));
- tint=mix(tint,vec3(1.,.90,.76),.35*sparkle+.20*glint+.22*close);
- float flicker=.78+.21*r+.40*sparkle+.28*glint;
- float lum=energy*flicker*mix(1.12,.58,close);
- if(green)lum*=1.24;
- float brightness=1.-close;
- vec3 color=tint*(ink*lum + fine*brightness*lum*.78)*smoothstep(-.7,1.56,t);
- outColor=vec4(color, .47*close+.27);
+ float close=S(13.5+INTRO,20.+INTRO,t)*(1.-S(23.6+INTRO,27.45+INTRO,t));
+ tint=mix(tint,vec3(1.,.85,.68),.37*sparkle+.21*glint+.25*close+.38*assemble);
+ float flicker=.78+.21*r+.42*sparkle+.29*glint;
+ float lum=energy*flicker*mix(1.10,.53,close)*(1.+.45*assemble);
+ if(!green){
+   lum*=.67+.63*pow(v,5.)+.42*pow(abs(u),6.);
+   tint=mix(tint,vec3(1.,.1,.31),.43*(1.-close));
+   lum*=1.-.21*(1.-S(0.,9.,i));
+ }
+ if(!green)lum*=1.+.77*(1.-close)*pow(1.-v,1.8);
+ if(i==21.&&id==132.&&row==33.){
+  tint=mix(tint,vec3(1.,.88,.62),close);
+  lum=mix(lum,1.29,close);
+ }
+ if(i==21.&&id==0.)lum=mix(lum,1.13,close);
+ if(i==21.&&id==118.)lum=mix(lum,1.02,close);
+ if(green)lum*=1.25;
+ float brightness=(1.-close)*(1.-0.75*assemble);
+ vec3 color=tint*(ink*lum + fine*brightness*lum*.80)*smoothstep(0.0,0.45,t);
+ outColor=vec4(color, .47*close+.27+.25*assemble);
 }
 `;
 function garden(atlas, random) {
@@ -428,22 +461,22 @@ function garden(atlas, random) {
   void main(){
     float i=data.x,u=data.y,v=data.z,r=data.w;
     float phase=fract(r*113.05);
-    float loose=1.-S(-1.5,2.45,t+.9*(phase-.42));
-    vec3 p=world(i,u,v);
+    float loose=1.-S(0.2,INTRO+0.3,t+.6*(phase-.42));
+    vec3 p=flyIn(world(i,u,v),i,u,v);
     p+=vec3(cos(728.*r+t),sin(338.*r+t),cos(233.*r-t))*.036*pow(phase,6.)*(1.-flight());
-    p+=vec3(sin(r*722.+loose*4.),cos(r*343.-loose*3.),sin(r*122.))*3.*loose*loose;
+    p+=vec3(sin(r*722.+loose*4.),cos(r*343.-loose*3.),sin(r*122.))*1.8*loose*loose;
     vec3 q=project(p);
     float shimmer=pow(.5+.5*sin(4.*t+382.*r),8.);
     float rim=i<32.?pow(v,10.):pow(abs(u),9.);
     float hot=S(.994,1.,r);
     float scale=1.+flight()*.52;
-    float level=1.-S(13.,17.5,t)*(1.-leave());
+    float level=1.-S(13.+INTRO,17.5+INTRO,t)*(1.-leave());
     level+=.32*hot*shimmer*(1.-level);
-    vec3 lilyGlow=mix(vec3(1.,.76,.92),vec3(1.,.96,.99),.4+.5*sin(2.4*i+u+1.7));
-    vec3 base=i<24.?lilyGlow:(i<32.?vec3(1.,.72,.28):vec3(.22,1.,.61));
-    radiance=mix(base,vec3(1.,.95,.82),.13+.48*shimmer+.33*hot+.16*rim);
+    vec3 salmon=mix(vec3(1.,.075,.43),vec3(1.,.53,.38),.4+.5*sin(2.4*i+u+1.7));
+    vec3 base=i<32.?salmon:vec3(.22,1.,.61);
+    radiance=mix(base,vec3(1.,.95,.79),.13+.48*shimmer+.33*hot+.16*rim);
     float density=i<32.?(.13+.23*v+.20*rim)*(.12+1.32*S(0.,19.,i)):.23;
-    density*=1.-.68*loose;
+    density*=1.-.45*loose;
     radiance*=level*mix(density*(.5+phase*.73+shimmer),.62+shimmer,hot);
     power=hot;
     gl_PointSize=scale*(2.16+1.46*phase+1.8*shimmer+hot*(4.+22.*shimmer));
@@ -534,7 +567,8 @@ function garden(atlas, random) {
     const [nx, ny] =
       i < 32 ? [10, 36] : i === 32 ? [91, 6] : i < 36 ? [12, 21] : [7, 9];
     for (let row = 0; row < ny; row++) {
-      const offset = 0.35 * sin(row * 29 + i * 73);
+      const offset =
+        i === 21 && abs(row - 33) <= 1 ? 0.336 : 0.35 * sin(row * 29 + i * 73);
       for (let col = 0; col < nx; col++) {
         let id = ((row * nx + col + i * 433) * 37) % 143;
         if (id === 59) id = 132;
@@ -574,7 +608,8 @@ function garden(atlas, random) {
 // ---- film.js ----
 const W = 1080,
   H = 1920,
-  L = 28,
+  INTRO_TIME = 3.2,
+  L = 28 + INTRO_TIME,
   canvas = document.querySelector("canvas"),
   c = canvas.getContext("2d", { alpha: false });
 let seed = 143;
@@ -658,12 +693,12 @@ async function init() {
   };
   window.frame = paint;
   window.cover = () => {
-    air(3);
+    air(3 + INTRO_TIME);
     c.save();
     c.translate(540, 1120);
     c.scale(1.03, 1.03);
     c.translate(-540, -960);
-    glow(flower(9.12));
+    glow(flower(9.12 + INTRO_TIME));
     c.restore();
   };
   window.draw = (t) => {
@@ -759,7 +794,7 @@ function gleam(g, x, y, r, rot = 0) {
   g.restore();
 }
 function air(t) {
-  let d = S(13, 21, t),
+  let d = S(13 + INTRO_TIME, 21 + INTRO_TIME, t),
     shift = sin(t * 0.28) * 40;
   c.drawImage(sky.canvas, -55 + shift, -82 - t * 2, W + 110, H + 230);
   c.save();
@@ -799,7 +834,7 @@ const dots = Array.from({ length: 6400 }, () => [
   random(),
 ]);
 function fairy(t, front) {
-  const on = S(-0.4, 0.81, t) * (1 - S(8, 11.5, t));
+  const on = S(INTRO_TIME - 0.6, INTRO_TIME + 0.81, t) * (1 - S(8 + INTRO_TIME, 11.5 + INTRO_TIME, t));
   if (!on) return;
   c.save();
   c.globalCompositeOperation = "lighter";
@@ -807,7 +842,7 @@ function fairy(t, front) {
     let a = v * 12 - t * 1.5 + 1.2;
     if (sin(a) > 0 !== front) continue;
     let r =
-      (265 + 152 * S(2, 9, t)) * (0.62 + 0.45 * sin(v * 3.13)) +
+      (265 + 152 * S(2 + INTRO_TIME, 9 + INTRO_TIME, t)) * (0.62 + 0.45 * sin(v * 3.13)) +
       u * (14 + b ** 4 * 145);
     let x = 540 + r * cos(a),
       y = 1770 - 1390 * v + (100 + 85 * v) * sin(a) + 28 * u;
@@ -826,4 +861,3 @@ function fairy(t, front) {
 }
 </script>
 </html>
-
