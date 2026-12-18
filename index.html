@@ -3,7 +3,6 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>143 • A rose for you</title>
-<!-- A rose made of "I love you" in 143 languages. By Sadman, asksadman.com. Open this file in Chrome on a computer. -->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=block" rel="stylesheet" />
 <style>
@@ -241,7 +240,7 @@ uniform float t;
 #define S(a,b,x) smoothstep(a,b,x)
 #define INTRO 8.5
 
-float afterIntro(){return S(INTRO,INTRO+1.2,t);}
+float afterIntro(){return S(INTRO-0.4,INTRO+1.0,t);}
 float openRose(){return S(2.+INTRO,12.+INTRO,t)*afterIntro();}
 
 float rise(){return S(9.+INTRO,16.+INTRO,t)*afterIntro();}
@@ -291,47 +290,6 @@ vec3 world(float i,float u,float v){
  return vec3(cos(a)*r,.12*sin(4.*v)+.2*v-.29*v*openRose(),sin(a)*r);
 }
 
-// Slowly glides each word-tile from all sides of the screen until the flower forms
-vec3 flyIn(vec3 p, float i, float u, float v){
- if(t >= INTRO + 0.1) return p;
- vec2 rows = vec2(10., 36.);
- if(i == 32.) rows = vec2(91., 6.);
- else if(i > 32.) rows = i < 36. ? vec2(12., 21.) : vec2(7., 9.);
- vec2 st = i >= 32. ? vec2(v, .5 - .5 * u) : vec2(.5 - .5 * u, v);
- vec2 grid = st * rows;
- float row = floor(grid.y);
- grid.x += i == 21. && abs(row - 33.) <= 1. ? .336 : .35 * sin(row * 29. + i * 73.);
- float col = floor(grid.x);
- float cellId = row * rows.x + col + i * 433.;
-
- float h1 = fract(sin(cellId * 12.9898 + 1.1) * 43758.5453);
- float h2 = fract(sin(cellId * 78.2330 + 2.3) * 43758.5453);
- float h3 = fract(sin(cellId * 39.4250 + 3.7) * 43758.5453);
-
- // Long staggered arrival so layers of languages drift in slowly
- float startAt = h3 * 4.2;
- float endAt = startAt + 3.8;
- float prog = clamp((t - startAt) / (endAt - startAt), 0.0, 1.0);
- float rem = 1.0 - prog;
- float ease = rem * rem * rem;
-
- // Edge-biased directions around the portrait viewport
- float side = floor(h1 * 4.0);
- float span = (h2 - 0.5) * 14.0;
- vec3 dir = vec3(0.0);
- if(side < 0.5) dir = vec3(-11.5, span * 1.15, (h3 - 0.5) * 4.0);
- else if(side < 1.5) dir = vec3(11.5, span * 1.15, (h3 - 0.5) * 4.0);
- else if(side < 2.5) dir = vec3(span * 0.75, 14.5, (h3 - 0.5) * 4.0);
- else dir = vec3(span * 0.75, -14.5, (h3 - 0.5) * 4.0);
-
- // Gentle arc twist as words settle into position
- float spin = ease * 0.85 * (h1 > 0.5 ? 1.0 : -1.0);
- float cs = cos(spin), sn = sin(spin);
- p.xz = mat2(cs, sn, -sn, cs) * p.xz;
-
- return p + dir * ease;
-}
-
 vec3 project(vec3 p){
  float a=turn(),b=tilt();
  float sweep=S(14.+INTRO,22.3+INTRO,t)*afterIntro();
@@ -351,20 +309,16 @@ const vertex =
 precision highp float;
 in vec4 data;
 out vec3 coord;
-out float assemble;
 ` +
   surface +
   `
 void main(){
  coord=data.xyz;
- assemble=1.-S(0.,INTRO,t);
- vec3 pos=flyIn(world(data.x,data.y,data.z),data.x,data.y,data.z);
- gl_Position=vec4(project(pos),1.);
+ gl_Position=vec4(project(world(data.x,data.y,data.z)),1.);
 }`;
 const frag = `#version 300 es
 precision highp float;
 in vec3 coord;
-in float assemble;
 out vec4 outColor;
 uniform sampler2D words;
 uniform float t;
@@ -373,6 +327,8 @@ uniform int debugMode;
 #define INTRO 8.5
 float hash(float v){return fract(sin(v*2.137)*7386.1);}
 void main(){
+ float reveal=S(INTRO-1.8,INTRO+0.5,t);
+ if(reveal<=0.001){outColor=vec4(0.);return;}
  float i=floor(coord.x+.5),u=coord.y,v=coord.z;
  bool green=i>=32.;
  vec2 rows=vec2(10.,36.);
@@ -414,9 +370,9 @@ void main(){
    if(i==32.) energy=1.38;
  }
  float close=S(13.5+INTRO,20.+INTRO,t)*(1.-S(23.6+INTRO,27.45+INTRO,t));
- tint=mix(tint,vec3(1.,.85,.68),.37*sparkle+.21*glint+.25*close+.24*assemble);
+ tint=mix(tint,vec3(1.,.85,.68),.37*sparkle+.21*glint+.25*close);
  float flicker=.78+.21*r+.42*sparkle+.29*glint;
- float lum=energy*flicker*mix(1.10,.53,close)*(1.+.25*assemble);
+ float lum=energy*flicker*mix(1.10,.53,close);
  if(!green){
    lum*=.67+.63*pow(v,5.)+.42*pow(abs(u),6.);
    tint=mix(tint,vec3(1.,.1,.31),.43*(1.-close));
@@ -430,9 +386,9 @@ void main(){
  if(i==21.&&id==0.)lum=mix(lum,1.13,close);
  if(i==21.&&id==118.)lum=mix(lum,1.02,close);
  if(green)lum*=1.25;
- float brightness=(1.-close)*(1.-0.65*assemble);
- vec3 color=tint*(ink*lum + fine*brightness*lum*.80)*smoothstep(0.0,1.4,t);
- outColor=vec4(color, .47*close+.27+.20*assemble);
+ float brightness=1.-close;
+ vec3 color=tint*(ink*lum + fine*brightness*lum*.80)*reveal;
+ outColor=vec4(color, (.47*close+.27)*reveal);
 }
 `;
 function garden(atlas, random) {
@@ -442,7 +398,7 @@ function garden(atlas, random) {
   const gl = layer.getContext("webgl2", {
     alpha: true,
     premultipliedAlpha: true,
-    antialias: true,
+    antialias: false,
     preserveDrawingBuffer: true,
   });
   if (!gl) throw Error("This film requires WebGL 2.");
@@ -467,26 +423,24 @@ function garden(atlas, random) {
   void main(){
     float i=data.x,u=data.y,v=data.z,r=data.w;
     float phase=fract(r*113.05);
-    float loose=1.-S(0.6,INTRO+0.8,t+.8*(phase-.42));
-    vec3 p=flyIn(world(i,u,v),i,u,v);
+    float show=S(INTRO-1.5,INTRO+0.6,t);
+    vec3 p=world(i,u,v);
     p+=vec3(cos(728.*r+t),sin(338.*r+t),cos(233.*r-t))*.036*pow(phase,6.)*(1.-flight());
-    p+=vec3(sin(r*722.+loose*4.),cos(r*343.-loose*3.),sin(r*122.))*1.1*loose*loose;
     vec3 q=project(p);
     float shimmer=pow(.5+.5*sin(4.*t+382.*r),8.);
     float rim=i<32.?pow(v,10.):pow(abs(u),9.);
     float hot=S(.994,1.,r);
     float scale=1.+flight()*.52;
-    float level=1.-S(13.+INTRO,17.5+INTRO,t)*(1.-leave());
-    level+=.32*hot*shimmer*(1.-level);
+    float level=(1.-S(13.+INTRO,17.5+INTRO,t)*(1.-leave()))*show;
+    level+=.32*hot*shimmer*(1.-level)*show;
     vec3 salmon=mix(vec3(1.,.075,.43),vec3(1.,.53,.38),.4+.5*sin(2.4*i+u+1.7));
     vec3 base=i<32.?salmon:vec3(.22,1.,.61);
     radiance=mix(base,vec3(1.,.95,.79),.13+.48*shimmer+.33*hot+.16*rim);
     float density=i<32.?(.13+.23*v+.20*rim)*(.12+1.32*S(0.,19.,i)):.23;
-    density*=1.-.55*loose;
     radiance*=level*mix(density*(.5+phase*.73+shimmer),.62+shimmer,hot);
     power=hot;
     gl_PointSize=scale*(2.16+1.46*phase+1.8*shimmer+hot*(4.+22.*shimmer));
-    gl_Position=vec4(q.xy,q.z-.001-.13*loose,1.);
+    gl_Position=vec4(q.xy,q.z-.001,1.);
   }`;
   const pFrag = `#version 300 es
   precision highp float;
@@ -556,8 +510,8 @@ function garden(atlas, random) {
     indices = [];
   for (let i = 0; i < 41; i++) {
     const base = mesh.length / 4,
-      N = 108,
-      M = 72;
+      N = 84,
+      M = 56;
     for (let y = 0; y <= M; y++)
       for (let x = 0; x <= N; x++) {
         mesh.push(i, (x * 2) / N - 1, y / M, 0);
@@ -580,7 +534,7 @@ function garden(atlas, random) {
         if (id === 59) id = 132;
         else if (id === 132) id = 59;
         const at = (id % 8) * 512 + Math.floor(id / 8) * 128 * 4096;
-        const count = i < 32 ? (row === 35 ? 90 : 24) : i === 32 ? 19 : 37;
+        const count = i < 32 ? (row === 35 ? 60 : 16) : i === 32 ? 12 : 24;
         for (let n = 0; n < count; n++) {
           let x, y;
           do {
@@ -665,24 +619,123 @@ function lettering() {
   });
 }
 
-const halo = layer(540, 960),
-  small = layer(180, 320);
-function glow(img) {
+// Pre-rendered crisp word sprites that glide in from all 4 sides to form the rose silhouette
+let wordSprites = [];
+function buildWordSprites() {
+  const goldenAngle = 2.39996323;
+  const total = languages.length * 2; // 286 crisp floating phrases forming bud, leaves & stem
+  wordSprites = Array.from({ length: total }, (_, idx) => {
+    const langIdx = idx % languages.length;
+    const isGreen = idx >= 210; // last ~76 words form the stem and leaves
+
+    const sprite = document.createElement("canvas");
+    sprite.width = 256;
+    sprite.height = 64;
+    const g = sprite.getContext("2d");
+
+    // Tint the atlas tile into rose-pink/gold or emerald-green
+    const sx = (langIdx % 8) * 512;
+    const sy = Math.floor(langIdx / 8) * 128;
+    g.drawImage(atlas.canvas, sx, sy, 512, 128, 0, 0, 256, 64);
+    g.globalCompositeOperation = "source-in";
+    if (isGreen) {
+      g.fillStyle = idx % 2 === 0 ? "#49f2a8" : "#9dffb0";
+    } else {
+      const palette = ["#ff4d88", "#ff7597", "#ffb3c6", "#ffd6a5", "#ff3366"];
+      g.fillStyle = palette[idx % palette.length];
+    }
+    g.fillRect(0, 0, 256, 64);
+
+    // Target (tx, ty) mapped onto the closed rose bud + stem + leaves silhouette
+    let tx, ty, targetRot;
+    if (!isGreen) {
+      // Closed rosebud center around (540, 740)
+      const f = idx / 210;
+      const rad = 18 + Math.sqrt(f) * 235;
+      const ang = idx * goldenAngle;
+      tx = 540 + Math.cos(ang) * rad * 0.88;
+      ty = 735 + Math.sin(ang) * rad * 1.15 - f * 25;
+      targetRot = Math.cos(ang) * 0.38;
+    } else if (idx < 252) {
+      // Stem from y=960 down to y=1660
+      const k = (idx - 210) / 42;
+      tx = 540 - 24 * Math.sin(k * 5.2) + k * 18 + (random() - 0.5) * 18;
+      ty = 965 + k * 690;
+      targetRot = (random() - 0.5) * 0.25;
+    } else {
+      // Left and right leaves
+      const side = idx % 2 === 0 ? -1 : 1;
+      const lf = ((idx - 252) % 17) / 17;
+      tx = 540 + side * (45 + lf * 210);
+      ty = (side < 0 ? 1180 : 1310) - lf * 95 + Math.sin(lf * PI) * 25;
+      targetRot = side * (-0.35 + lf * 0.2);
+    }
+
+    // Start position outside the 4 sides of the mobile screen
+    const edge = idx % 4;
+    let sx0, sy0;
+    if (edge === 0) { sx0 = -240 - random() * 260; sy0 = random() * H; }
+    else if (edge === 1) { sx0 = W + 240 + random() * 260; sy0 = random() * H; }
+    else if (edge === 2) { sx0 = random() * W; sy0 = -140 - random() * 260; }
+    else { sx0 = random() * W; sy0 = H + 140 + random() * 260; }
+
+    const startTime = (idx / total) * 3.8 + random() * 0.6;
+    const duration = 3.6 + random() * 0.8;
+    const scale = isGreen ? 0.56 + random() * 0.2 : 0.64 + random() * 0.34;
+    const startRot = (random() - 0.5) * 1.4;
+
+    return { sprite, sx0, sy0, tx, ty, startTime, duration, scale, startRot, targetRot };
+  });
+}
+
+function drawAssemblingWords(t) {
+  if (t > INTRO_TIME + 0.8) return;
+  const fadeOut = 1 - S(INTRO_TIME - 1.1, INTRO_TIME + 0.6, t);
+  if (fadeOut <= 0.001) return;
+
   c.save();
-  c.drawImage(img, 0, 0);
-  halo.clearRect(0, 0, 540, 960);
-  halo.drawImage(img, 0, 0, 540, 960);
-  small.clearRect(0, 0, 180, 320);
-  small.drawImage(halo.canvas, 0, 0, 180, 320);
   c.globalCompositeOperation = "lighter";
-  c.filter = "blur(5px)";
-  c.globalAlpha = 0.48;
-  c.drawImage(halo.canvas, 0, 0, W, H);
-  c.filter = "blur(30px)";
-  c.globalAlpha = 0.44;
-  c.drawImage(small.canvas, 0, 0, W, H);
+  for (let i = 0; i < wordSprites.length; i++) {
+    const w = wordSprites[i];
+    const p = clamp((t - w.startTime) / w.duration);
+    if (p <= 0) continue;
+    // Smooth cubic ease-out so words glide in gently and lock into the rose shape
+    const ease = 1 - pow(1 - p, 3);
+    const x = mix(w.sx0, w.tx, ease);
+    const y = mix(w.sy0, w.ty, ease);
+    const rot = mix(w.startRot, w.targetRot, ease);
+    const alpha = clamp(p * 3.5) * fadeOut * (0.72 + 0.28 * ease);
+
+    c.save();
+    c.translate(x, y);
+    c.rotate(rot);
+    c.globalAlpha = alpha;
+    const dw = 256 * w.scale;
+    const dh = 64 * w.scale;
+    c.drawImage(w.sprite, -dw * 0.5, -dh * 0.5, dw, dh);
+    c.restore();
+  }
   c.restore();
 }
+
+// Fast, lag-free bloom without expensive per-frame CPU blur filters
+const halo = layer(270, 480);
+function glow(img, t) {
+  const reveal = S(INTRO_TIME - 1.8, INTRO_TIME + 0.5, t);
+  if (reveal <= 0.001) return;
+  c.save();
+  c.globalAlpha = reveal;
+  c.drawImage(img, 0, 0);
+  halo.clearRect(0, 0, 270, 480);
+  halo.drawImage(img, 0, 0, 270, 480);
+  c.globalCompositeOperation = "lighter";
+  c.globalAlpha = 0.42 * reveal;
+  c.drawImage(halo.canvas, -6, -6, W + 12, H + 12);
+  c.globalAlpha = 0.24 * reveal;
+  c.drawImage(halo.canvas, -18, -18, W + 36, H + 36);
+  c.restore();
+}
+
 async function init() {
   await Promise.all(
     ['100px "Instrument Serif"', 'italic 100px "Instrument Serif"'].map((f) =>
@@ -690,11 +743,13 @@ async function init() {
     ),
   );
   lettering();
+  buildWordSprites();
   let flower = (window.flower = garden(atlas.canvas, random));
   const paint = (t) => {
     air(t);
     fairy(t, false);
-    glow(flower(t));
+    glow(flower(t), t);
+    drawAssemblingWords(t);
     fairy(t, true);
   };
   window.frame = paint;
@@ -704,7 +759,7 @@ async function init() {
     c.translate(540, 1120);
     c.scale(1.03, 1.03);
     c.translate(-540, -960);
-    glow(flower(9.12 + INTRO_TIME));
+    glow(flower(9.12 + INTRO_TIME), 9.12 + INTRO_TIME);
     c.restore();
   };
   window.draw = (t) => {
@@ -778,7 +833,7 @@ function night() {
   sky.putImageData(a, 0, 0);
 }
 night();
-const stars = Array.from({ length: 1700 }, (_, i) => [
+const stars = Array.from({ length: 950 }, (_, i) => [
   random() * 1320 - 660,
   random() * 2200 - 1100,
   random(),
@@ -820,20 +875,16 @@ function air(t) {
       "#a8eeff",
     ][i];
     c.globalAlpha = (0.15 + 0.85 * flick) * (0.18 + 0.75 * v);
-    if (v > 0.937) {
-      c.shadowColor = c.fillStyle;
-      c.shadowBlur = 13;
+    if (v > 0.945) {
       gleam(c, x, y, (3 + flick * 14) * k * 0.83, 0.22 * sin(a + t * 0.51));
-      c.shadowBlur = 0;
     } else {
-      c.beginPath();
-      c.arc(x, y, 0.62 + v * v * 2, 0, PI * 2);
-      c.fill();
+      let sz = 1.2 + v * v * 3.5;
+      c.fillRect(x - sz * 0.5, y - sz * 0.5, sz, sz);
     }
   }
   c.restore();
 }
-const dots = Array.from({ length: 6400 }, () => [
+const dots = Array.from({ length: 3400 }, () => [
   random(),
   random() + random() + random() - 1.5,
   random(),
@@ -859,7 +910,7 @@ function fairy(t, front) {
       (front ? 0.92 : 0.62);
     c.globalAlpha = strength;
     c.fillStyle = k > 0.52 ? "#ffcd7f" : "#ff85ad";
-    let size = 1 + b * 2;
+    let size = 1.2 + b * 2.2;
     if (k > 0.994) gleam(c, x, y, 4 + 11 * strength, 0.15);
     else c.fillRect(x, y, size, size);
   }
